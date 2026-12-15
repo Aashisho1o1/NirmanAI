@@ -1,0 +1,54 @@
+SAMPLE RFP (SYNTHETIC) — for demonstration only
+
+DEPARTMENT OF VETERANS AFFAIRS
+NETWORK CONTRACTING OFFICE 12
+REQUEST FOR PROPOSALS 36C25226R0031
+LED LIGHTING RETROFIT AND LIGHTING CONTROLS
+EDWARD HINES JR. VA HOSPITAL, HINES, ILLINOIS
+
+1. GENERAL INFORMATION
+1.1 Set-Aside. This acquisition is 100 percent set aside for Service-Disabled Veteran-Owned Small Businesses (SDVOSB) under 38 U.S.C. 8127. Offerors must be listed as verified in the SBA Veteran Small Business Certification (VetCert) database at the time of proposal submission and at the time of award.
+1.2 NAICS. The NAICS code is 238210, Electrical Contractors and Other Wiring Installation Contractors.
+1.3 Magnitude. The magnitude of construction is between $1,000,000 and $5,000,000.
+1.4 Limitations on Subcontracting. The Contractor shall not pay more than 75 percent of the amount paid by the Government for contract performance to firms that are not certified SDVOSBs, in accordance with VAAR 852.219-75.
+
+2. SCOPE OF WORK
+2.1 Replace approximately 4,100 interior fluorescent fixtures in Buildings 1 and 200 with LED retrofit kits listed by UL as Type C kits.
+2.2 Install a networked lighting control system with occupancy sensing, daylight harvesting, and BACnet integration with the existing building automation system.
+2.3 Work in occupied patient care areas shall comply with VA Infection Control Risk Assessment (ICRA) Class III precautions.
+2.4 Phasing for occupied inpatient wards will be coordinated with the COR after award, and the number of phases is to be determined.
+3. SCHEDULE, BONDING, AND LICENSING
+3.1 The Contractor shall complete all work within 270 calendar days after the Notice to Proceed.
+3.2 Each proposal shall include a bid guarantee of 20 percent of the offered price, not to exceed $3,000,000.
+3.3 Performance and payment bonds of 100 percent of the contract price must be furnished within ten (10) calendar days after award.
+3.4 All electrical work shall be performed by electricians licensed in accordance with Cook County requirements.
+
+4. PRE-PROPOSAL SITE VISIT AND QUESTIONS
+4.1 A pre-proposal site visit will be held on December 29, 2026 at 10:00 AM Central Time, starting at the Building 1 main lobby. Attendance is not mandatory but is strongly recommended.
+4.2 Questions must be submitted in writing to the Contracting Officer no later than January 5, 2027.
+
+5. PROPOSAL PREPARATION INSTRUCTIONS
+5.1 Proposals are due no later than 2:00 PM Central Time on January 12, 2027.
+5.2 Each proposal shall consist of three volumes, each submitted as a separate PDF file.
+
+VOLUME I - TECHNICAL PROPOSAL
+
+Factor 1 - Technical Approach and Phasing Plan (not to exceed ten (10) pages). Describe the installation approach for occupied patient care areas, ICRA Class III compliance, and a phasing plan that limits disruption to clinical operations.
+
+Factor 2 - Relevant Experience (not to exceed six (6) pages). Describe up to three (3) LED lighting or lighting controls projects of at least $500,000 completed within the last six (6) years. At least one project must be in an occupied healthcare facility.
+
+Factor 3 - Past Performance (not to exceed three (3) pages). Provide a reference for each project listed under Factor 2. The Government will also review CPARS.
+VOLUME II - PRICE PROPOSAL
+There is no page limit for Volume II. Volume II shall contain a completed SF 1442 with all amendments acknowledged, the Price Schedule, and the bid guarantee.
+
+VOLUME III - SDVOSB ELIGIBILITY AND REPRESENTATIONS (not to exceed five (5) pages)
+Volume III shall contain the Offeror's VetCert listing, the signed limitations on subcontracting certification required by VAAR 852.219-75, and the Offeror's SAM.gov representations and certifications.
+
+6. EVALUATION FACTORS AND BASIS FOR AWARD
+6.1 Basis for Award. Award will be made to the responsible Offeror whose proposal represents the best value to the Government, considering price and non-price factors. The Government may award to other than the lowest priced Offeror.
+6.2 Weights. Proposals will be scored using the following weights:
+Factor 1 - Technical Approach and Phasing Plan: 35 percent
+Factor 2 - Relevant Experience: 25 percent
+Factor 3 - Past Performance: 15 percent
+Factor 4 - Price: 25 percent
+6.3 Volume III will be evaluated as pass or fail. An Offeror that is not verified in VetCert at the time of proposal submission is ineligible for award.

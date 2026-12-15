@@ -1,0 +1,70 @@
+SAMPLE RFP (SYNTHETIC) — for demonstration only
+
+SOLICITATION N6893626R0012
+WATER SOFTENER REPLACEMENT, BUILDING 307 BARRACKS
+NAVAL AIR STATION FALLON, NEVADA
+
+Issuing Office: NAVFAC Southwest, ROICC Fallon
+Set-Aside: Total Small Business Set-Aside
+NAICS 238220, Plumbing, Heating, and Air-Conditioning Contractors
+Magnitude of Construction: Between $250,000 and $500,000
+
+SECTION B - SUPPLIES OR SERVICES AND PRICES
+
+CLIN 0001. Remove and replace two (2) commercial twin-tank water softener systems, brine tanks, and associated piping in Building 307, complete. Lump sum.
+CLIN 0002. Test and certify all backflow prevention assemblies affected by the work. Lump sum.
+CLIN 0003. Water treatment startup, operator training, and operation and maintenance manuals. Lump sum.
+
+SECTION C - STATEMENT OF WORK
+
+C.1 Scope. The Contractor shall furnish all labor, equipment, and materials to remove the two existing twin-tank water softeners and install two new commercial twin-tank softener systems, each rated for a service flow of at least 75 gallons per minute.
+C.2 Water Service. The Contractor shall maintain potable water service to Building 307 during occupied hours. Planned shutdowns shall not exceed four (4) hours and require 72 hours advance notice to the Contracting Officer.
+C.3 Materials. All new piping shall be Type L copper conforming to ASTM B88.
+C.4 Backflow Testing. Backflow prevention assemblies must be tested by a tester certified by the Nevada Division of Environmental Protection.
+SECTION F - DELIVERIES OR PERFORMANCE
+
+F.1 Period of Performance. The Contractor shall complete all work, including startup and training, within 120 calendar days after receipt of the Notice to Proceed.
+F.2 Liquidated Damages. Liquidated damages of $350 will be assessed for each calendar day of delay.
+
+SECTION H - SPECIAL CONTRACT REQUIREMENTS
+
+H.1 Performance and Payment Bonds. Within ten (10) calendar days after award, the Contractor shall furnish a performance bond (SF 25) and a payment bond (SF 25A), each in the amount of 100 percent of the contract price.
+H.2 Licensing. The Offeror must hold a valid Nevada State Contractors Board license, classification C-1 (Plumbing and Heating), at the time of proposal submission.
+H.3 Base Access. All contractor personnel shall obtain base access credentials through the NAS Fallon Pass and ID Office before starting work.
+H.4 Hazardous Materials. The Contractor shall remove and dispose of spent softener resin in accordance with Nevada solid waste regulations.
+SECTION L - INSTRUCTIONS, CONDITIONS, AND NOTICES TO OFFERORS
+
+L.1 Proposal Due Date. Proposals are due no later than 2:00 PM Pacific Time on January 13, 2027. Late proposals will not be considered.
+L.2 Site Visit. An organized site visit will be held at Building 307. The site visit date and time are to be announced by amendment. Offerors are strongly encouraged to attend.
+L.3 Bid Guarantee. Each proposal shall be accompanied by a bid guarantee (SF 24 bid bond) in the amount of 20 percent of the offered price or $3,000,000, whichever is less.
+L.4 Proposal Organization. Offerors shall submit the proposal in two volumes. Pages are 8.5 by 11 inches, single-spaced, with 12-point font. Pages beyond a stated limit will not be evaluated.
+
+L.4.1 Volume I - Technical Proposal
+Volume I shall not exceed twenty (20) pages, excluding the cover letter and past performance questionnaires.
+
+Factor 1 - Technical Approach and Schedule (not to exceed eight (8) pages). The Offeror shall describe the sequence of work, the plan for maintaining potable water service during shutdowns, and a schedule that meets the 120 calendar day period of performance.
+
+Factor 2 - Relevant Experience (not to exceed six (6) pages). Provide no more than three (3) projects completed within the past five (5) years, each with a value of at least $150,000, involving commercial water treatment or plumbing systems.
+
+Factor 3 - Past Performance (not to exceed four (4) pages). Provide a Past Performance Questionnaire for each project submitted under Factor 2. The Government may also use CPARS and other sources.
+
+Factor 4 - Safety (not to exceed two (2) pages). Provide the Offeror's Experience Modification Rate (EMR) for the last three (3) years and OSHA Form 300A summaries for the same period.
+L.4.2 Volume II - Price Proposal
+Volume II has no page limit. It contains the completed SF 1442, the Price Schedule for CLINs 0001 through 0003, and the bid guarantee required by L.3.
+
+L.5 Forms. The Offeror shall complete and sign the SF 1442, Solicitation, Offer, and Award, and shall acknowledge all amendments in Block 19.
+L.6 Registration. Offerors must be registered in SAM.gov with an active status at the time of proposal submission.
+L.7 Submission. Offerors shall submit proposals electronically through the PIEE Solicitation Module. Proposals submitted by email will not be accepted.
+
+SECTION M - EVALUATION FACTORS FOR AWARD
+
+M.1 Basis for Award. The Government intends to award a single firm-fixed-price contract to the responsible Offeror whose proposal represents the best value to the Government, using the tradeoff process described in FAR 15.101-1.
+M.2 Evaluation Factors. The following factors will be evaluated:
+Factor 1 - Technical Approach and Schedule
+Factor 2 - Relevant Experience
+Factor 3 - Past Performance
+Factor 4 - Safety
+Factor 5 - Price
+M.3 Relative Importance. Factors 1 through 4 are listed in descending order of importance. All non-price factors, when combined, are approximately equal to price.
+M.4 Past performance will be assessed for recency, relevancy, and quality, and assigned a confidence rating.
+M.5 Price will be evaluated for reasonableness. The Government may award to other than the lowest priced Offeror.

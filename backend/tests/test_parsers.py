@@ -1,7 +1,8 @@
 import pytest
 from fpdf import FPDF
 
-from backend.parsers import parse_pdf
+from backend.connectors.base import load_fixture
+from backend.parsers import load_bundled_rfp, parse_pdf
 from backend.parsers.base import ParserUnavailable, UnreadableDocument
 from backend.parsers.bolt_vl import BoltVlParser
 from backend.parsers.local_pdf import parse_text
@@ -110,3 +111,17 @@ def test_bolt_vl_stub_is_never_available():
     assert not BoltVlParser().available()
     with pytest.raises(ParserUnavailable):
         BoltVlParser().parse("rfp.pdf", "rfp.pdf")
+
+
+def test_every_fixture_rfp_ref_has_a_labeled_bundled_rfp():
+    refs = [o.rfp_ref for f in ("sam_gov.json", "highergov.json") for o in load_fixture(f) if o.rfp_ref]
+    assert sorted(refs) == ["hydrant_sled_ca", "led_hines_va", "softener_nas_fallon"]
+    for ref in refs:
+        doc = load_bundled_rfp(ref)
+        assert doc.pages[0].text.startswith("SAMPLE RFP (SYNTHETIC) — for demonstration only\n")
+        assert len(doc.pages) >= 3
+
+
+def test_bundled_rfp_rejects_paths():
+    with pytest.raises(FileNotFoundError):
+        load_bundled_rfp("../requirements")
