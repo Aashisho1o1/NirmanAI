@@ -103,3 +103,13 @@ def test_source_yields_split_highergov_by_federal_and_sled():
     assert set(ys) == {"sam_gov", "highergov_sled"}
     assert ys["sam_gov"].match_count == 2 and ys["sam_gov"].strong_fit_count == 1
     assert ys["highergov_sled"].origin == "live_api"
+
+
+def test_sector_only_naics_with_no_scope_overlap_is_capped_at_poor_fit():
+    r = rank_one(SOFTENER, BRIGHTGRID, NOW)
+    assert r.score == 49 and r.tier == "poor_fit"
+
+
+def test_cap_does_not_apply_to_exact_naics_match():
+    sparse = SOFTENER.model_copy(update={"title": "Building 12 work", "summary": ""})
+    assert rank_one(sparse, APEX, NOW).tier != "poor_fit"

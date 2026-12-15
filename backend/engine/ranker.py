@@ -15,6 +15,8 @@ from backend.schemas import (
 
 NAICS_MAX, CAPABILITY_MAX, GEO_CAPACITY_MAX = 30, 35, 35
 STRONG, BORDERLINE = 75, 50
+WEAK_CAPABILITY = 10
+EXACT_NAICS_MIN = 22
 SMALL_BUSINESS_CERTS = {"small_business", "sdvosb", "8a", "wosb", "hubzone"}
 STOPWORDS = {"and", "or", "the", "of", "for", "a", "an", "to", "in", "on", "with", "system", "systems"}
 
@@ -130,6 +132,10 @@ def rank_one(opp: Opportunity, profile: CompanyProfile, now: datetime) -> Ranked
         days = (deadline - now).days
     subs = [_naics(opp, profile), _capability(opp, profile), _geo_capacity(opp, profile, days, blockers, risks)]
     score = sum(s.score for s in subs)
+    naics, capability = subs[0], subs[1]
+    if naics.score < EXACT_NAICS_MIN and capability.score < WEAK_CAPABILITY and score >= BORDERLINE:
+        score = BORDERLINE - 1
+        risks.append("Capped below Borderline: no exact NAICS match and little scope overlap")
     return RankedOpportunity(
         opportunity=opp, score=score, sub_scores=subs, blockers=blockers,
         risks=risks, tier=tier_for(score, blockers), days_remaining=days,
