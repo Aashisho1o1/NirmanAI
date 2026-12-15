@@ -6,8 +6,9 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
+from backend.parsers.base import ParsedDocument
 from backend.presets import PRESETS
-from backend.schemas import CompanyProfile
+from backend.schemas import CompanyProfile, ProposalDraft
 
 DEFAULT_PATH = Path(__file__).resolve().parent.parent / "data" / "nirmanai.db"
 
@@ -16,6 +17,7 @@ CREATE TABLE IF NOT EXISTS profiles (id TEXT PRIMARY KEY, body TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS api_cache (key TEXT PRIMARY KEY, body TEXT NOT NULL, fetched_at REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS proposals (id TEXT PRIMARY KEY, body TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS rfp_docs (opportunity_id TEXT PRIMARY KEY, body TEXT NOT NULL);
 """
 
 
@@ -88,3 +90,26 @@ def cache_get(key: str, ttl_seconds: float) -> object | None:
 def cache_put(key: str, body: object) -> None:
     with connect() as c:
         c.execute("INSERT OR REPLACE INTO api_cache VALUES (?, ?, ?)", (key, json.dumps(body), time.time()))
+
+
+def save_rfp_doc(opportunity_id: str, doc: ParsedDocument) -> None:
+    with connect() as c:
+        c.execute("INSERT OR REPLACE INTO rfp_docs VALUES (?, ?)", (opportunity_id, doc.model_dump_json()))
+
+
+def get_rfp_doc(opportunity_id: str) -> ParsedDocument | None:
+    with connect() as c:
+        row = c.execute("SELECT body FROM rfp_docs WHERE opportunity_id = ?", (opportunity_id,)).fetchone()
+    return ParsedDocument.model_validate_json(row[0]) if row else None
+
+
+def save_draft(draft: ProposalDraft) -> ProposalDraft:
+    with connect() as c:
+        c.execute("INSERT OR REPLACE INTO proposals VALUES (?, ?)", (draft.id, draft.model_dump_json()))
+    return draft
+
+
+def get_draft(draft_id: str) -> ProposalDraft | None:
+    with connect() as c:
+        row = c.execute("SELECT body FROM proposals WHERE id = ?", (draft_id,)).fetchone()
+    return ProposalDraft.model_validate_json(row[0]) if row else None

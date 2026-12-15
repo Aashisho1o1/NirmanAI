@@ -1,15 +1,32 @@
 import os
+import tempfile
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi.responses import PlainTextResponse, Response
+from pydantic import BaseModel
 
 from backend import db
 from backend.connectors.base import SearchQuery, apply_filters, dedupe
 from backend.connectors.highergov import HigherGovConnector
 from backend.connectors.sam_gov import SamGovConnector
+from backend.engine.export import to_docx, to_markdown
+from backend.engine.proposal_generator import apply_edit, generate
 from backend.engine.ranker import rank, source_yields
-from backend.schemas import CompanyProfile, RankedOpportunity, SearchResult, SetAside, SourceId, SourceType
+from backend.engine.rfp_analyzer import analyze, verify_citations
+from backend.llm import get_llm
+from backend.parsers import load_bundled_rfp, parse_pdf
+from backend.parsers.base import UnreadableDocument
+from backend.schemas import (
+    CompanyProfile, Opportunity, ProposalDraft, RankedOpportunity, RFPCriteriaPlan,
+    SearchResult, SetAside, SourceId, SourceType,
+)
+
+MAX_UPLOAD_BYTES = 20 * 1024 * 1024
+DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
 
 @asynccontextmanager
@@ -98,6 +115,79 @@ def search(
 def get_opportunity(opportunity_id: str) -> RankedOpportunity:
     match = [r for r in _search(SearchQuery()).results if r.opportunity.id == opportunity_id]
     return match[0] if match else _missing("opportunity")
+
+
+def _opportunity(opportunity_id: str) -> Opportunity:
+    return get_opportunity(opportunity_id).opportunity
+
+
+@app.post("/api/rfp/analyze")
+async def analyze_rfp(opportunity_id: Annotated[str, Form()], file: Annotated[UploadFile | None, File()] = None) -> RFPCriteriaPlan:
+    opp = _opportunity(opportunity_id)
+    if file is not None:
+        data = await file.read(MAX_UPLOAD_BYTES + 1)
+        if len(data) > MAX_UPLOAD_BYTES:
+            raise HTTPException(413, "PDF is larger than 20 MB")
+        if not data.startswith(b"%PDF"):
+            raise HTTPException(415, "Upload must be a PDF file")
+        name = Path(file.filename or "upload.pdf").name
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "upload.pdf"
+            path.write_bytes(data)
+            try:
+                doc = parse_pdf(path, name)
+            except UnreadableDocument as exc:
+                raise HTTPException(422, str(exc)) from exc
+    elif opp.rfp_ref:
+        doc = load_bundled_rfp(opp.rfp_ref)
+    else:
+        raise HTTPException(404, "No RFP is on file for this opportunity. Upload the solicitation PDF.")
+    db.save_rfp_doc(opp.id, doc)
+    return analyze(doc, opp, get_llm())
+
+
+@app.post("/api/proposals")
+def create_proposal(plan: RFPCriteriaPlan) -> ProposalDraft:
+    doc = db.get_rfp_doc(plan.opportunity_id) or _missing("analyzed RFP for this opportunity")
+    plan = verify_citations(plan, doc)  # the plan came back from the browser: re-check every quote
+    try:
+        draft = generate(plan, db.active_profile(), _opportunity(plan.opportunity_id), get_llm(), datetime.now(timezone.utc))
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    return db.save_draft(draft)
+
+
+@app.get("/api/proposals/{draft_id}")
+def get_proposal(draft_id: str) -> ProposalDraft:
+    return db.get_draft(draft_id) or _missing("proposal")
+
+
+class SectionEdit(BaseModel):
+    markdown: str
+
+
+@app.patch("/api/proposals/{draft_id}/sections/{section_key}")
+def edit_section(draft_id: str, section_key: str, edit: SectionEdit) -> ProposalDraft:
+    draft = get_proposal(draft_id)
+    try:
+        return db.save_draft(apply_edit(draft, section_key, edit.markdown, datetime.now(timezone.utc)))
+    except KeyError:
+        _missing("section")
+
+
+@app.get("/api/proposals/{draft_id}/export/{fmt}")
+def export(draft_id: str, fmt: str):
+    draft = get_proposal(draft_id)
+    profile = db.get_profile(draft.profile_id) or _missing("profile")
+    opp = _opportunity(draft.opportunity_id)
+    filename = f"proposal-{draft.opportunity_id.split(':')[-1]}"
+    if fmt == "md":
+        return PlainTextResponse(to_markdown(draft, opp, profile), media_type="text/markdown",
+                                 headers={"Content-Disposition": f'attachment; filename="{filename}.md"'})
+    if fmt == "docx":
+        return Response(to_docx(draft, opp, profile), media_type=DOCX_TYPE,
+                        headers={"Content-Disposition": f'attachment; filename="{filename}.docx"'})
+    _missing("export format")
 
 
 def _missing(what: str):

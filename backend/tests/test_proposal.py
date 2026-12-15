@@ -249,3 +249,17 @@ def test_llm_claims_backed_by_profile_are_not_flagged():
     reply = "Like our $310,000 softener job at Naval Air Station Fallon, we will serve the Department of the Navy."
     draft = generate(make_plan(), APEX, OPP, FakeLLM(reply), NOW)
     assert not [n for n in section(draft, "technical_approach").needs_input if n.startswith("Verify")]
+
+
+def test_tie_between_checked_and_unchecked_section_goes_to_the_checked_one():
+    plan = make_plan()
+    plan.required_proposal_sections.insert(2, ProposalSection(
+        key="relevant_experience", title="Relevant Experience", citation=cite("Describe relevant experience."), include=False))
+    [row] = rows_for(generate(plan, APEX, OPP, None, NOW), "Past Performance")
+    assert row.section_key == "past_performance"
+
+
+def test_filling_in_a_price_section_marks_its_row_covered():
+    draft = generate(make_plan(), APEX, OPP, None, NOW)
+    edited = apply_edit(draft, "price_schedule", "CLIN 0001: $395,000 (entered by estimator).", NOW)
+    assert [r.status for r in rows_for(edited, "Price")] == ["covered"]

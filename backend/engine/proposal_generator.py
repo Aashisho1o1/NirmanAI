@@ -46,8 +46,8 @@ def _best_key(text: str, sections: list[ProposalSection], kinds: dict[str, Kind]
     overlaps = [len(words & tokens(f"{s.title} {s.key} {' '.join(kinds[s.key].keywords)}")) for s in sections]
     if max(overlaps) == 0:
         return next(s.key for s in sections if s.include)
-    best = sections[overlaps.index(max(overlaps))]
-    return best.key if best.include else ""
+    tied = [s for s, n in zip(sections, overlaps) if n == max(overlaps)]
+    return next((s.key for s in tied if s.include), "")
 
 
 def _prompt(s: ProposalSection, criteria: list[EvalCriterion], plan: RFPCriteriaPlan, p: CompanyProfile, opp: Opportunity) -> str:
@@ -85,7 +85,7 @@ def _clip(text: str, limit: int = 200) -> str:
 def _with_statuses(draft: ProposalDraft) -> ProposalDraft:
     open_keys = {s.key for s in draft.sections if s.needs_input}
     rows = [
-        r.model_copy(update={"status": "needs_input" if r.section_key in open_keys or not r.evidence else "covered"})
+        r.model_copy(update={"status": "needs_input" if not r.section_key or r.section_key in open_keys else "covered"})
         for r in draft.compliance
     ]
     return draft.model_copy(update={"compliance": rows})
