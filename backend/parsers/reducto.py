@@ -12,7 +12,6 @@ import re
 from pathlib import Path
 from urllib.parse import urlparse
 
-import httpx
 from pydantic import BaseModel
 
 from backend.parsers.base import BBox, PageText, ParsedDocument, ParserUnavailable
@@ -75,6 +74,7 @@ class ReductoParser:
     def parse(self, path: Path, name: str) -> ParsedDocument:
         if not self.available():
             raise ParserUnavailable("REDUCTO_API_KEY is not set or the reductoai SDK is not installed")
+        import httpx
         from reducto import Reducto
 
         client = Reducto(api_key=os.environ["REDUCTO_API_KEY"])
