@@ -5,3 +5,4 @@ data/*.db
 frontend/node_modules/
 frontend/dist/
 .env
+.claude/worktrees/
