@@ -178,8 +178,18 @@ KINDS: list[Kind] = [
 UNKNOWN = Kind((), _unknown, narrative=True)
 
 
+def _hits(text: str) -> list[int]:
+    """How many of each kind's keyword phrases appear in the text."""
+    padded = f" {' '.join(_words(text))} "
+    return [sum(f" {' '.join(_words(kw))} " in padded for kw in k.keywords) for k in KINDS]
+
+
+def topics(text: str) -> list[Kind]:
+    """Every kind the text mentions. A bond requirement that names the price is about both."""
+    return [k for k, n in zip(KINDS, _hits(text)) if n]
+
+
 def classify(section: ProposalSection) -> Kind:
     """The kind whose keyword phrases appear most often in the title and key; ties go to the earlier row."""
-    text = f" {' '.join(_words(f'{section.title} {section.key}'))} "
-    hits = [sum(f" {' '.join(_words(kw))} " in text for kw in k.keywords) for k in KINDS]
+    hits = _hits(f"{section.title} {section.key}")
     return KINDS[hits.index(max(hits))] if max(hits) else UNKNOWN

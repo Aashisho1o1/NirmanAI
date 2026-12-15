@@ -4,7 +4,7 @@ from datetime import datetime
 
 from pydantic import BaseModel
 
-from backend.engine.section_kinds import Kind, classify, extract_needs_input, needs, tokens
+from backend.engine.section_kinds import Kind, classify, extract_needs_input, needs, tokens, topics
 from backend.llm import LLMFn
 from backend.schemas import (
     CompanyProfile,
@@ -82,6 +82,11 @@ def _clip(text: str, limit: int = 200) -> str:
     return text if len(text) <= limit else text[: limit - 3].rstrip() + "..."
 
 
+def _topic_facts(text: str, section: ProposalSection, profile: CompanyProfile, opp: Opportunity) -> list[str]:
+    """Profile facts on the requirement's own topics, shown as evidence. They never prove it is met."""
+    return [fact for k in topics(text) if not k.narrative for fact in k.template(section, profile, opp)[1]]
+
+
 def _with_statuses(draft: ProposalDraft) -> ProposalDraft:
     open_keys = {s.key for s in draft.sections if s.needs_input}
     rows = [
@@ -114,10 +119,11 @@ def generate(plan: RFPCriteriaPlan, profile: CompanyProfile, opportunity: Opport
                 markdown += "".join(
                     f"\n\n{needs(f'Verify claim not found in company profile: {c}')}"
                     for c in unsupported_claims(markdown, profile, opportunity, s.citation.quote))
+        # Code cannot prove a SHALL/MUST is met, so each one stays open until a human clears its callout.
         unanswered = [
             f'Show how we meet {r.id}: "{_clip(r.text)}"'
             for r, k in zip(plan.mandatory_requirements, requirement_keys)
-            if k == s.key and (kind.narrative or not facts)
+            if k == s.key
         ]
         gaps = [needs(n) for n in (*kind.always_needs, *unanswered)]
         markdown = "\n\n".join(part for part in [markdown, *(g for g in gaps if g not in markdown)] if part)
@@ -126,7 +132,8 @@ def generate(plan: RFPCriteriaPlan, profile: CompanyProfile, opportunity: Opport
 
     rows = [TraceRow(criterion=c.name, section_key=k, evidence=evidence.get(k, []), status="covered")
             for c, k in zip(plan.evaluation_criteria, criterion_keys)]
-    rows += [TraceRow(criterion=f"{r.id}: {r.text}", section_key=k, evidence=evidence.get(k, []), status="covered")
+    rows += [TraceRow(criterion=f"{r.id}: {r.text}", section_key=k,
+                      evidence=_topic_facts(r.text, every[0], profile, opportunity), status="covered")
              for r, k in zip(plan.mandatory_requirements, requirement_keys)]
     return _with_statuses(ProposalDraft(
         id=f"{opportunity.id}:{profile.id}",

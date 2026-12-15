@@ -94,3 +94,14 @@ def test_unknown_export_format_is_404(client):
     plan = client.post("/api/rfp/analyze", data={"opportunity_id": SOFTENER}).json()
     draft = client.post("/api/proposals", json=plan).json()
     assert client.get(f"/api/proposals/{draft['id']}/export/pdf").status_code == 404
+
+
+def test_fresh_draft_never_claims_a_requirement_is_covered(client):
+    client.put("/api/profiles/active/brightgrid")
+    plan = client.post("/api/rfp/analyze", data={"opportunity_id": "sam_gov:c9d4"}).json()
+    draft = client.post("/api/proposals", json=plan).json()
+    requirement_rows = [r for r in draft["compliance"] if (r["criterion"].startswith("R0") or r["criterion"].startswith("R1")) and ":" in r["criterion"]]
+    assert len(requirement_rows) == len(plan["mandatory_requirements"]) > 0
+    assert {r["status"] for r in requirement_rows} == {"needs_input"}
+    bond = next(r for r in requirement_rows if "payment bonds" in r["criterion"])
+    assert bond["evidence"] == ["Bonding capacity $1,500,000"]

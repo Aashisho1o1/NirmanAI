@@ -161,14 +161,29 @@ def test_mandatory_requirement_outside_profile_gets_a_callout():
     assert any("R2" in need for need in section(draft, "qc_safety").needs_input)
 
 
-def test_requirement_answered_by_profile_is_covered_with_profile_evidence():
+def test_requirement_is_not_covered_until_a_human_clears_its_callout():
     draft = generate(make_plan(), APEX, OPP, None, NOW)
     [r1] = rows_for(draft, "R1:")
-    [pp] = rows_for(draft, "Past Performance")
-    for row in (r1, pp):
-        assert row.section_key == "past_performance" and row.status == "covered"
-        assert "Past project: Naval Air Station Fallon ($310,000)" in row.evidence
-    assert section(draft, "past_performance").needs_input == []
+    assert r1.section_key == "past_performance" and r1.status == "needs_input"
+    assert "Past project: Naval Air Station Fallon ($310,000)" in r1.evidence
+    [criterion] = rows_for(draft, "Past Performance")
+    assert "Past project: Naval Air Station Fallon ($310,000)" in criterion.evidence
+
+    confirmed = apply_edit(draft, "past_performance", "Reviewed: the three projects above are similar in scope.", NOW)
+    assert [r.status for r in rows_for(confirmed, "R1:")] == ["covered"]
+
+
+@pytest.mark.parametrize("text,evidence", [
+    ("Performance and payment bonds of 100 percent of the contract price must be furnished.", "Bonding capacity $750,000"),
+    ("The Contractor shall complete all work within 270 calendar days after the Notice to Proceed.", None),
+])
+def test_requirement_evidence_follows_its_own_topic_not_its_section(text, evidence):
+    plan = make_plan()
+    plan.mandatory_requirements = [Requirement(id="R9", text=text, citation=cite(text))]
+    [row] = rows_for(generate(plan, APEX, OPP, None, NOW), "R9:")
+    assert row.status == "needs_input"
+    assert not [e for e in row.evidence if e.startswith("Past project")]
+    assert (evidence in row.evidence) if evidence else row.evidence == []
 
 
 def test_unchecked_sections_are_omitted_everywhere():

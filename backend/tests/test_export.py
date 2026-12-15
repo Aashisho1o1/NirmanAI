@@ -31,7 +31,7 @@ def test_markdown_compliance_table_has_a_row_per_trace_row():
     rows = lines[start + 2 : start + 2 + len(d.compliance)]
     assert [r.split(" | ")[0].lstrip("| ") for r in rows] == [t.criterion for t in d.compliance]
     assert "| Price | Price Schedule | None | Needs input |" in rows
-    assert any(r.startswith("| Past Performance | Past Performance | Past project: Naval Air Station Fallon ($310,000)") and r.endswith("| Covered |") for r in rows)
+    assert any(r.startswith("| Past Performance | Past Performance | Past project: Naval Air Station Fallon ($310,000)") and r.endswith("| Needs input |") for r in rows)
 
 
 def test_markdown_footer_states_mode_and_draft_status():
