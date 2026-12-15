@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
-from fastapi.responses import PlainTextResponse, Response
+from fastapi.responses import FileResponse, PlainTextResponse, Response
 from pydantic import BaseModel
 
 from backend import db
@@ -26,6 +26,7 @@ from backend.schemas import (
 )
 
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024
+DEFAULT_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
 
@@ -192,3 +193,21 @@ def export(draft_id: str, fmt: str):
 
 def _missing(what: str):
     raise HTTPException(404, f"{what} not found")
+
+
+@app.api_route("/api/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)
+def api_not_found(rest: str):
+    _missing(f"/api/{rest}")
+
+
+@app.get("/{path:path}", include_in_schema=False)
+def spa(path: str):
+    """Serve built files from frontend/dist; any other path gets index.html so client routes reload."""
+    dist = Path(os.environ.get("FRONTEND_DIST", DEFAULT_DIST)).resolve()
+    target = (dist / path).resolve()
+    if path and target.is_file() and target.is_relative_to(dist):
+        return FileResponse(target)
+    index = dist / "index.html"
+    if not index.is_file():
+        raise HTTPException(404, "Frontend not built. Run: cd frontend && npm run build")
+    return FileResponse(index)
