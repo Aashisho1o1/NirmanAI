@@ -137,7 +137,7 @@ class RFPCriteriaPlan(BaseModel):
     opportunity_id: str
     document_name: str
     extraction_mode: Literal["llm", "heuristic"]
-    parser: Literal["reducto", "local", "bundled_text"]
+    parser: Literal["reducto", "bolt_vl", "local", "bundled_text"]
     required_proposal_sections: list[ProposalSection]
     evaluation_criteria: list[EvalCriterion]
     mandatory_requirements: list[Requirement]

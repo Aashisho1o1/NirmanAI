@@ -1,4 +1,5 @@
 """Confirmed RFP plan + saved profile -> grounded proposal draft. Pure: no network, no DB."""
+import re
 from datetime import datetime
 
 from pydantic import BaseModel
@@ -25,15 +26,28 @@ SYSTEM_PROMPT = (
 )
 
 
+MONEY = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)\s*(million|m\b|k\b|thousand)?", re.IGNORECASE)
+ORG = re.compile(
+    r"\b(?:(?:Department|Bureau|Office|City|County|Port|Town|Village|Corps) of (?:the )?[A-Z][\w.-]*(?: [A-Z][\w.-]*)*"
+    r"|(?:Fort|Camp|Joint Base|Naval [A-Z]\w+ [A-Z]\w+) [A-Z]\w+"
+    r"|[A-Z]\w+(?: [A-Z]\w+)* (?:Air Force Base|AFB|Medical Center|Hospital|School District|Water District))"
+)
+SCALE = {"million": 1_000_000, "m": 1_000_000, "k": 1_000, "thousand": 1_000}
+
+
 class SectionText(BaseModel):
     markdown: str
 
 
 def _best_key(text: str, sections: list[ProposalSection], kinds: dict[str, Kind]) -> str:
-    """Most shared tokens wins; ties and no overlap fall to the earliest section."""
+    """Matches against every plan section, checked or not. Ties and no overlap fall to the earliest
+    included section. A best match on an unchecked section returns "" so the row shows as unassigned."""
     words = tokens(text)
     overlaps = [len(words & tokens(f"{s.title} {s.key} {' '.join(kinds[s.key].keywords)}")) for s in sections]
-    return sections[overlaps.index(max(overlaps))].key
+    if max(overlaps) == 0:
+        return next(s.key for s in sections if s.include)
+    best = sections[overlaps.index(max(overlaps))]
+    return best.key if best.include else ""
 
 
 def _prompt(s: ProposalSection, criteria: list[EvalCriterion], plan: RFPCriteriaPlan, p: CompanyProfile, opp: Opportunity) -> str:
@@ -46,6 +60,22 @@ def _prompt(s: ProposalSection, criteria: list[EvalCriterion], plan: RFPCriteria
         f"COMPANY PROFILE (JSON):\n{p.model_dump_json(exclude={'id', 'updated_at'})}",
     ]
     return "\n\n".join(part for part in parts if part)
+
+
+def _usd(number: str, scale: str | None) -> int:
+    return round(float(number.replace(",", "")) * SCALE.get((scale or "").lower(), 1))
+
+
+def unsupported_claims(markdown: str, profile: CompanyProfile, opportunity: Opportunity, quote: str) -> list[str]:
+    """Dollar amounts and organization names in LLM text that the profile, notice, and RFP quote do not contain."""
+    source = f"{profile.model_dump_json()} {opportunity.title} {opportunity.agency} {opportunity.summary} {quote}"
+    known_usd = {_usd(m[1], m[2]) for m in MONEY.finditer(source)} | {
+        profile.bonding_capacity_usd, profile.max_project_value_usd, *(pp.value_usd for pp in profile.past_performance)}
+    lowered = source.lower()
+    flags = [m[0].strip() for m in MONEY.finditer(markdown) if _usd(m[1], m[2]) not in known_usd]
+    orgs = (m[0].rstrip(".-") for m in ORG.finditer(markdown))
+    flags += [o for o in orgs if o.lower() not in lowered]
+    return list(dict.fromkeys(flags))
 
 
 def _clip(text: str, limit: int = 200) -> str:
@@ -65,9 +95,10 @@ def generate(plan: RFPCriteriaPlan, profile: CompanyProfile, opportunity: Opport
     included = [s for s in plan.required_proposal_sections if s.include]
     if not included:
         raise ValueError("The plan includes no proposal sections")
-    kinds = {s.key: classify(s) for s in included}
-    criterion_keys = [_best_key(c.name, included, kinds) for c in plan.evaluation_criteria]
-    requirement_keys = [_best_key(r.text, included, kinds) for r in plan.mandatory_requirements]
+    every = plan.required_proposal_sections
+    kinds = {s.key: classify(s) for s in every}
+    criterion_keys = [_best_key(c.name, every, kinds) for c in plan.evaluation_criteria]
+    requirement_keys = [_best_key(r.text, every, kinds) for r in plan.mandatory_requirements]
 
     sections: list[DraftSection] = []
     evidence: dict[str, list[str]] = {}
@@ -80,6 +111,9 @@ def generate(plan: RFPCriteriaPlan, profile: CompanyProfile, opportunity: Opport
             out = llm(SYSTEM_PROMPT, _prompt(s, criteria, plan, profile, opportunity), SectionText)
             if out and out.markdown.strip():
                 markdown, llm_used = out.markdown.strip(), True
+                markdown += "".join(
+                    f"\n\n{needs(f'Verify claim not found in company profile: {c}')}"
+                    for c in unsupported_claims(markdown, profile, opportunity, s.citation.quote))
         unanswered = [
             f'Show how we meet {r.id}: "{_clip(r.text)}"'
             for r, k in zip(plan.mandatory_requirements, requirement_keys)
@@ -90,9 +124,9 @@ def generate(plan: RFPCriteriaPlan, profile: CompanyProfile, opportunity: Opport
         sections.append(DraftSection(key=s.key, title=s.title, markdown=markdown, needs_input=extract_needs_input(markdown)))
         evidence[s.key] = facts
 
-    rows = [TraceRow(criterion=c.name, section_key=k, evidence=evidence[k], status="covered")
+    rows = [TraceRow(criterion=c.name, section_key=k, evidence=evidence.get(k, []), status="covered")
             for c, k in zip(plan.evaluation_criteria, criterion_keys)]
-    rows += [TraceRow(criterion=f"{r.id}: {r.text}", section_key=k, evidence=evidence[k], status="covered")
+    rows += [TraceRow(criterion=f"{r.id}: {r.text}", section_key=k, evidence=evidence.get(k, []), status="covered")
              for r, k in zip(plan.mandatory_requirements, requirement_keys)]
     return _with_statuses(ProposalDraft(
         id=f"{opportunity.id}:{profile.id}",

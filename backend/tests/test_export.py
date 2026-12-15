@@ -68,7 +68,7 @@ def test_docx_reopens_with_sections_bullets_highlights_and_compliance_table():
     assert cells[0] == ["Criterion or requirement", "Section", "Evidence", "Status"]
     assert len(cells) == 1 + len(d.compliance)
     assert ["Price", "Price Schedule", "None", "Needs input"] in cells
-    assert all(row[1] in INCLUDED_TITLES for row in cells[1:])
+    assert all(row[1] in (*INCLUDED_TITLES, "No section (unchecked)") for row in cells[1:])
     assert "Generation mode: template" in paragraphs[-1].text
 
 

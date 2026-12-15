@@ -35,7 +35,7 @@ def _details(draft: ProposalDraft, opp: Opportunity) -> list[str]:
 def _rows(draft: ProposalDraft) -> list[tuple[str, str, str, str]]:
     titles = {s.key: s.title for s in draft.sections}
     return [
-        (r.criterion, titles[r.section_key], "; ".join(r.evidence) or "None", STATUS_LABELS[r.status])
+        (r.criterion, titles.get(r.section_key, "No section (unchecked)"), "; ".join(r.evidence) or "None", STATUS_LABELS[r.status])
         for r in draft.compliance
     ]
 

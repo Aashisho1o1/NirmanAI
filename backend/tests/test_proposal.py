@@ -175,7 +175,7 @@ def test_unchecked_sections_are_omitted_everywhere():
     draft = generate(make_plan(exclude=("qc_safety", "key_personnel")), APEX, OPP, FakeLLM(), NOW)
     keys = {s.key for s in draft.sections}
     assert keys == {"executive_summary", "technical_approach", "past_performance", "price_schedule"}
-    assert {r.section_key for r in draft.compliance} <= keys
+    assert {r.section_key for r in draft.compliance} <= keys | {""}
     assert len(draft.compliance) == 6
     assert "Quality Control and Safety Plan" not in all_text(draft)
 
@@ -230,3 +230,22 @@ def test_extract_needs_input_reads_every_callout_once():
     md = "Intro [NEEDS HUMAN INPUT: Start date]\n\n- [NEEDS HUMAN INPUT:  Unit prices ] and [NEEDS HUMAN INPUT: Start date]"
     assert extract_needs_input(md) == ["Start date", "Unit prices"]
     assert extract_needs_input("All facts present.") == []
+
+
+def test_criteria_for_unchecked_sections_are_unassigned_and_need_input():
+    draft = generate(make_plan(exclude=("qc_safety",)), APEX, OPP, None, NOW)
+    [row] = rows_for(draft, "Quality Control and Safety")
+    assert row.section_key == "" and row.status == "needs_input" and row.evidence == []
+    assert section(draft, "executive_summary").key not in {r.section_key for r in rows_for(draft, "Quality")}
+
+
+def test_llm_claims_not_in_profile_are_flagged_for_review():
+    draft = generate(make_plan(), APEX, OPP, FakeLLM("We completed a $2,400,000 job for the Bureau of Reclamation."), NOW)
+    flags = " ".join(section(draft, "technical_approach").needs_input)
+    assert "$2,400,000" in flags and "Bureau of Reclamation" in flags
+
+
+def test_llm_claims_backed_by_profile_are_not_flagged():
+    reply = "Like our $310,000 softener job at Naval Air Station Fallon, we will serve the Department of the Navy."
+    draft = generate(make_plan(), APEX, OPP, FakeLLM(reply), NOW)
+    assert not [n for n in section(draft, "technical_approach").needs_input if n.startswith("Verify")]

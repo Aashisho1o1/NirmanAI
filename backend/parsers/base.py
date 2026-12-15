@@ -21,7 +21,7 @@ class PageText(BaseModel):
 
 class ParsedDocument(BaseModel):
     name: str
-    parser: Literal["reducto", "local", "bundled_text"]
+    parser: Literal["reducto", "bolt_vl", "local", "bundled_text"]
     pages: list[PageText]
 
     @property
