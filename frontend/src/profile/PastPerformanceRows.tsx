@@ -4,7 +4,7 @@ import { formatUsd } from "../labels";
 import type { PastProject } from "../types";
 import { NumberInput } from "./NumberInput";
 
-export const MAX_PAST_PROJECTS = 4;
+const MAX_PAST_PROJECTS = 4;
 
 type Props = { rows: PastProject[]; onChange: (rows: PastProject[]) => void };
 

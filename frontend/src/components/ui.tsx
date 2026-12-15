@@ -45,7 +45,7 @@ const BADGE_TONE = {
   rose: "bg-rose-50 text-rose-800 ring-rose-300",
 } as const;
 
-export type Tone = keyof typeof BADGE_TONE;
+type Tone = keyof typeof BADGE_TONE;
 
 export function Badge({ tone = "slate", children, testId }: { tone?: Tone; children: ReactNode; testId?: string }) {
   return (

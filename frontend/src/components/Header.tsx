@@ -2,7 +2,7 @@ import { Building2, ChevronRight } from "lucide-react";
 import type { CompanyProfile } from "../types";
 import { ProfileSwitcher } from "./ProfileSwitcher";
 
-export const TABS = [
+const TABS = [
   { id: "profile", step: null, label: "About Us" },
   { id: "discover", step: 1, label: "Discover & Rank" },
   { id: "proposal", step: 2, label: "Pick & Propose" },

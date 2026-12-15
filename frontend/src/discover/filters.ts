@@ -39,7 +39,7 @@ const whole = (text: string) => {
   return text.trim() === "" || !Number.isFinite(n) ? null : Math.max(0, Math.trunc(n));
 };
 
-export type Parsed = { ok: true; query: SearchQuery } | { ok: false; problem: string };
+type Parsed = { ok: true; query: SearchQuery } | { ok: false; problem: string };
 
 export function toQuery(form: FilterForm): Parsed {
   if (form.sources.length === 0) return { ok: false, problem: "Select at least one source." };
